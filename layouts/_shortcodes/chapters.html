@@ -1,0 +1,6 @@
+{{- /* Lists the notes in this folder, in chapter order. New chapters show up by themselves. */ -}}
+<ul>
+{{- range .Page.RegularPages.ByWeight }}
+  <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+{{- end }}
+</ul>
