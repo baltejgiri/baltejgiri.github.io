@@ -29,4 +29,4 @@ When I'm not at a CLI, you'll find me hiking, biking, and spending time with fam
 
 ## Contact
 
-[LinkedIn](https://www.linkedin.com/in/baltej-giri), [GitHub](https://github.com/baltejgiri) or [YouTube](https://www.youtube.com/@baltejgiri)
+[LinkedIn](https://www.linkedin.com/in/baltej-giri) or [GitHub](https://github.com/baltejgiri)

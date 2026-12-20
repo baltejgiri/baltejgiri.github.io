@@ -16,6 +16,7 @@ toc: false
 ## Study notes
 
 {{< cards cols="2" >}}
+  {{< card link="/notes/encor/" title="CCNP ENCOR 350-401" icon="book-open" subtitle="One page per book chapter." >}}
   {{< card link="/notes/ecse-design/" title="Ekahau ECSE Design" icon="wifi" subtitle="Passed in 2026. Signal, channels, capacity and surveys." >}}
   {{< card link="/notes/ccna/" title="CCNA 200-301" icon="academic-cap" subtitle="Passed in 2026. Switching, routing, services and security." >}}
 {{< /cards >}}
