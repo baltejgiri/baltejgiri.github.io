@@ -1,0 +1,74 @@
+baseURL: "https://baltejgiri.com/"
+title: "Baltej Giri"
+theme: hextra
+locale: en
+timeZone: America/Vancouver
+enableRobotsTXT: true
+enableInlineShortcodes: false
+
+outputs:
+  home: [html, rss]
+  page: [html]
+  section: [html, rss]
+  taxonomy: [html]
+  term: [html]
+outputFormats:
+  RSS:
+    baseName: feed        # keeps /feed.xml
+
+markup:
+  highlight:
+    noClasses: false
+  goldmark:
+    renderer:
+      unsafe: true
+    extensions:
+      passthrough:
+        enable: true
+        delimiters:
+          block: [['\[', '\]'], ['$$', '$$']]
+          inline: [['\(', '\)']]
+
+menu:
+  main:
+    - { name: Notes, pageRef: /notes, weight: 1 }
+    - { name: Blog, pageRef: /posts, weight: 3 }
+    - { name: About, pageRef: /about, weight: 4 }
+    - { name: Search, weight: 5, params: { type: search } }
+    - { name: GitHub, weight: 6, url: "https://github.com/baltejgiri", params: { icon: github } }
+    - { name: LinkedIn, weight: 7, url: "https://www.linkedin.com/in/baltej-giri", params: { icon: linkedin } }
+    - { name: Theme, weight: 8, params: { type: theme-toggle } }
+
+params:
+  description: "Networking notes by Baltej Giri"
+  navbar:
+    displayTitle: true
+    displayLogo: false
+    width: wide
+  page:
+    width: wide
+  theme:
+    default: system
+    displayToggle: true
+  footer:
+    displayCopyright: false
+    displayPoweredBy: false
+  search:
+    enable: true
+    type: flexsearch
+    flexsearch:
+      index: content
+  newsletter:
+    username: ""          # Buttondown username. Empty = no signup box on the real site
+  blog:
+    list:
+      displayTags: true
+      pagerSize: 10
+      sortBy: date
+      sortOrder: desc
+  rss:
+    sections: [posts, docs]
+  highlight:
+    copy:
+      enable: true
+      display: hover

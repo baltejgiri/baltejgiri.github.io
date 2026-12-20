@@ -1,0 +1,14 @@
+{{- /* Signup box. Hidden on the real site until params.newsletter.username is set. */ -}}
+{{- $user := site.Params.newsletter.username | default "" -}}
+{{- if $user -}}
+<section class="bg-signup" aria-label="Email signup">
+<p class="bg-signup-title">Get new notes by email</p>
+<p>I'll email you when I post new networking notes or labs. You can unsubscribe any time.</p>
+<form {{ with $user }}action="https://buttondown.com/api/emails/embed-subscribe/{{ . }}" method="post"{{ else }}onsubmit="return false"{{ end }}>
+<label for="bg-email">Email address</label>
+<div><input type="email" name="email" id="bg-email" placeholder="you@example.com" autocomplete="email" required>
+<input type="hidden" name="embed" value="1">
+<button type="submit"{{ if not $user }} disabled{{ end }}>Subscribe</button></div>
+</form>
+</section>
+{{- end -}}

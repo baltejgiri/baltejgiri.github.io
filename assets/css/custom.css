@@ -1,0 +1,26 @@
+:root { --primary-hue: 168deg; --primary-saturation: 70%; --primary-lightness: 32%; }
+.dark { --primary-hue: 164deg; --primary-saturation: 60%; --primary-lightness: 48%; }
+.bg-hero { display: flex; gap: 2.5rem; align-items: center; margin: 2.5rem 0 2rem; }
+.bg-hero img { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; flex: none; margin: 0; }
+.bg-hero h1 { font-size: 2.5rem; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 .75rem; }
+.bg-hero p { font-size: 1.1rem; line-height: 1.6; margin: 0; max-width: 42rem; opacity: .85; }
+@media (max-width: 640px) { .bg-hero { flex-direction: column; align-items: flex-start; gap: 1.25rem; } .bg-hero h1 { font-size: 2rem; } .bg-hero img { width: 104px; height: 104px; } }
+.content .bg-recent { list-style: none; margin: 1rem 0 0; padding: 0; }
+.bg-recent li { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; margin: 0; border-bottom: 1px solid rgba(128,128,128,.22); }
+.bg-recent time { flex: none; font-size: .875rem; opacity: .65; }
+.bg-footer { font-size: .875rem; opacity: .8; }
+.bg-footer a { text-decoration: underline; }
+/* home page has its own heading */
+body:has(.bg-hero) main#content > h1, body:has(.bg-hero) main > .hx\:text-center { display: none; }
+main#content a[aria-label^="Read more"] { color: var(--color-primary-700); }
+.dark main#content a[aria-label^="Read more"] { color: var(--color-primary-400); }
+.bg-meta { font-size: .875rem; opacity: .65; margin-top: .5rem; }
+.bg-signup { margin: 2.5rem 0 1rem; padding: 1.25rem 1.5rem 1.5rem; border: 1px solid rgba(128,128,128,.3); border-radius: .75rem; max-width: 42rem; }
+.content .bg-signup p { margin: 0 0 .9rem; }
+.content .bg-signup .bg-signup-title { font-size: 1.15rem; font-weight: 600; margin-bottom: .25rem; }
+.bg-signup label { display: block; font-size: .875rem; margin-bottom: .35rem; }
+.bg-signup form div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.bg-signup input[type=email] { flex: 1 1 14rem; min-width: 0; padding: .55rem .75rem; font-size: 1rem; border: 1px solid rgba(128,128,128,.6); border-radius: .5rem; background: transparent; color: inherit; }
+.bg-signup button { padding: .55rem 1.1rem; font-weight: 600; border-radius: .5rem; background: hsl(168deg 70% 26%); color: #fff; cursor: pointer; }
+.bg-signup button:disabled { cursor: not-allowed; opacity: .75; }
+.content .bg-signup .bg-signup-note { font-size: .875rem; opacity: .75; margin: .75rem 0 0; }
