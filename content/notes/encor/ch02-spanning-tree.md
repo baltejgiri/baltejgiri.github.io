@@ -11,35 +11,30 @@ blogPost: true
 
 *CCNP ENCOR 350-401, Official Cert Guide chapter 2*
 
-## In short
+## What is STP?
 
-- Layer 2 frames have no TTL, so a loop never ends by itself. STP **blocks** the extra links.
-- The lowest **bridge ID** becomes the root. Set it yourself, or an old switch may win.
-- Classic STP takes **30 to 50 seconds** to recover. RSTP uses a handshake, so it's almost instant.
+Switches need spare links in case one fails, but spare links make loops. A Layer 2 frame has no TTL, so a looping frame never dies. One broadcast is enough to cause:
 
-## Versions
+- **Broadcast storm:** copies multiply until the links and CPUs are full
+- **MAC table instability:** the same MAC keeps jumping between ports
+- **Duplicate frames:** hosts get the same frame more than once
 
-| Version | Trees |
-|---|---|
-| **802.1D** | One for everything |
-| **PVST+** (Cisco) | One per VLAN |
-| **802.1w RSTP** | Fast version. Cisco runs it per VLAN as Rapid PVST+ |
-| **802.1s MST** | One per group of VLANs, see [chapter 4](/notes/encor/ch04-mst/) |
+**Spanning Tree Protocol** fixes this by leaving one active path between any two switches and blocking the rest. Switches agree on the tree by sending each other **BPDUs**. If an active link fails, a blocked one takes over.
+
+## History and versions
+
+Radia Perlman designed STP at DEC in 1985, and the IEEE made it a standard in 1990. Each later version fixed a problem with the one before.
+
+| Version | From | Trees | What it fixed | What was still missing |
+|---|---|---|---|---|
+| **802.1D** | IEEE, 1990 | One for every VLAN (CST) | Loops | Slow, and can't share load between links |
+| **PVST** | Cisco | One per VLAN | Each VLAN can have its own root, so links share the load | Only works on ISL trunks, still slow |
+| **PVST+** | Cisco | One per VLAN | Works on 802.1Q trunks, and with 802.1D switches | Still 30 to 50 seconds |
+| **802.1w RSTP** | IEEE, 2001 | One for every VLAN | Recovers in a few seconds or less | Can't share load |
+| **Rapid PVST+** | Cisco | One per VLAN | RSTP speed for each VLAN | Many VLANs means many trees and more CPU |
+| **802.1s MST** | IEEE, 2002 | One per group of VLANs | Fast, with only a few trees | More to configure, see [chapter 4](/notes/encor/ch04-mst/) |
 
 Catalyst switches run PVST+, Rapid PVST+ or MST. All of them still work with 802.1D.
-
-## 802.1D port states
-
-| State | Learns MACs | Forwards | Lasts |
-|---|---|---|---|
-| Disabled | No | No | Port is shut |
-| Blocking | No | No | Until it's needed |
-| Listening | No | No | 15 s |
-| Learning | Yes | No | 15 s |
-| Forwarding | Yes | Yes | Normal state |
-| Broken | No | No | Until the problem is fixed |
-
-Blocking only receives BPDUs. Listening and later states send them too.
 
 ## Key terms
 
@@ -54,17 +49,20 @@ Blocking only receives BPDUs. Listening and later states send them too.
 
 Default priority is 32768 and the VLAN number gets added, so VLAN 1 shows **32769** and VLAN 10 shows **32778**. Only 4 bits are left for the priority, so it goes in steps of 4096.
 
-| Timer | Default | What it controls |
+## The four rules
+
+Work through them in this order, every time. Lowest always wins, and you stop at the first difference.
+
+| Rule | Chooses | How many |
 |---|---|---|
-| **Hello** | 2 s | How often BPDUs go out |
-| **Max age** | 20 s | How long old BPDU info is trusted |
-| **Forward delay** | 15 s | Time in listening, and again in learning |
+| **1** | Root bridge | One per tree |
+| **2** | Root port | One on every switch except the root |
+| **3** | Designated port | One on every link |
+| **4** | Blocked ports | Everything left over |
 
-## Building the tree
+**Rule 1: pick the root.** Every switch starts by saying it's the root, then gives up when it hears a better BPDU. Lowest priority wins, then lowest MAC.
 
-**1. Pick the root.** Every switch starts by saying it's the root, then gives up when it hears a better BPDU. Lowest priority wins, then lowest MAC.
-
-**2. Pick the root port.** Lowest wins. Stop at the first difference.
+**Rule 2: pick each switch's root port.** Stand on the switch and compare its ports:
 
 1. Path cost to the root
 2. Neighbour's priority
@@ -72,7 +70,15 @@ Default priority is 32768 and the VLAN number gets added, so VLAN 1 shows **3276
 4. Neighbour's port priority
 5. Neighbour's port number
 
-**3. Block what's left.** On a link between two non-root switches, the one with the lower cost to the root keeps forwarding. If that ties, the lower priority wins, then the lower MAC. The other end blocks.
+**Rule 3: pick each link's designated port.** Stand on the link and compare its two ends:
+
+1. The switch's path cost to the root
+2. The switch's priority
+3. The switch's MAC
+
+On the root, every port is designated.
+
+**Rule 4: block what's left.** A port that is neither root nor designated blocks. It still listens for BPDUs, so it can take over.
 
 ## Path cost
 
@@ -89,27 +95,26 @@ The root advertises 0. Each switch adds the cost of the port the BPDU **came in 
 
 The short method is the usual default, and it can't tell anything from 20 Gbps up apart. If you move to long, change every switch.
 
-## Reading show spanning-tree
+## Timers
 
-| You see | It means |
-|---|---|
-| This bridge is the root | You're on the root |
-| `Altn BLK` | Blocked, a spare path to the root |
-| `P2p` | Full-duplex link |
-| `P2p Edge` | PortFast is on |
-| `*TYPE_Inc` | The two ends don't match, often access on one side and trunk on the other |
+| Timer | Default | What it controls |
+|---|---|---|
+| **Hello** | 2 s | How often BPDUs go out |
+| **Max age** | 20 s | How long old BPDU info is trusted |
+| **Forward delay** | 15 s | Time in listening, and again in learning |
 
-To find the root, run `show spanning-tree root`, see what's on the root port with CDP or LLDP, move to that switch and repeat until the cost is 0.
+## 802.1D port states
 
-If a VLAN is missing from a trunk, check the allowed VLAN list first.
+| State | Learns MACs | Forwards | Lasts |
+|---|---|---|---|
+| Disabled | No | No | Port is shut |
+| Blocking | No | No | Until it's needed |
+| Listening | No | No | 15 s |
+| Learning | Yes | No | 15 s |
+| Forwarding | Yes | Yes | Normal state |
+| Broken | No | No | Until the problem is fixed |
 
-## Topology changes
-
-1. The switch that sees the change sends a TCN out its root port, and it's passed up to the root.
-2. The root sends its BPDUs with the topology change flag set.
-3. Every switch drops its MAC aging time from **300 to 15 seconds**, so old entries clear out fast.
-
-The cost is extra flooding while the table refills. To trace where changes come from, `show spanning-tree vlan 10 detail` gives the count, the time of the last one and the port it came from. Follow that port.
+Blocking only receives BPDUs. Listening and later states send them too.
 
 ## Recovery time with classic STP
 
@@ -119,6 +124,14 @@ The cost is extra flooding while the table refills. To trace where changes come 
 | Root port down, blocked port on the **same** switch | Listening + learning | 30 s |
 | Root port down, blocked port on **another** switch | Max age + listening + learning | 50 s |
 | Link stays up but BPDUs stop | Max age + listening + learning | 50 s |
+
+## Topology changes
+
+1. The switch that sees the change sends a TCN out its root port, and it's passed up to the root.
+2. The root sends its BPDUs with the topology change flag set.
+3. Every switch drops its MAC aging time from **300 to 15 seconds**, so old entries clear out fast.
+
+The cost is extra flooding while the table refills. To trace where changes come from, `show spanning-tree vlan 10 detail` gives the count, the time of the last one and the port it came from. Follow that port.
 
 ## RSTP
 
@@ -148,6 +161,26 @@ The cost is extra flooding while the table refills. To trace where changes come 
 {{< callout type="warning" >}}
 That's why a PC port still waits about 30 seconds with RSTP, unless you turn on PortFast. See [chapter 3](/notes/encor/ch03-stp-tuning/).
 {{< /callout >}}
+
+## Reading show spanning-tree
+
+| You see | It means |
+|---|---|
+| This bridge is the root | You're on the root |
+| `Altn BLK` | Blocked, a spare path to the root |
+| `P2p` | Full-duplex link |
+| `P2p Edge` | PortFast is on |
+| `*TYPE_Inc` | The two ends don't match, often access on one side and trunk on the other |
+
+To find the root, run `show spanning-tree root`, see what's on the root port with CDP or LLDP, move to that switch and repeat until the cost is 0.
+
+If a VLAN is missing from a trunk, check the allowed VLAN list first.
+
+## In short
+
+- Layer 2 frames have no TTL, so a loop never ends by itself. STP **blocks** the extra links.
+- The lowest **bridge ID** becomes the root. Set it yourself, or an old switch may win.
+- Classic STP takes **30 to 50 seconds** to recover. RSTP uses a handshake, so it's almost instant.
 
 ## Commands
 
